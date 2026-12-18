@@ -1,0 +1,4 @@
+﻿# Track only the LibraryManager folder
+/*
+!/.gitignore
+!/LibraryManager/
