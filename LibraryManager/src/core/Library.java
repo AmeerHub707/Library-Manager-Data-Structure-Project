@@ -48,7 +48,29 @@ public class Library {
     // ===================== الكتالوج =====================
 
     public boolean addBook(String bookId, String isbn, String title, String author, int totalCopies) {
-        throw new UnsupportedOperationException("TODO L2/L4: Library.addBook");
+        if (bookId == null || bookId.isBlank()
+                || isbn == null || isbn.isBlank()
+                || title == null || title.isBlank()
+                || author == null || author.isBlank()
+                || totalCopies <= 0) {
+            return false;
+        }
+
+        String cleanBookId = bookId.trim();
+        String cleanIsbn = isbn.trim();
+        String cleanTitle = title.trim();
+        String cleanAuthor = author.trim();
+
+        if (catalog.findById(cleanBookId) != null
+                || catalog.findByIsbn(cleanIsbn) != null) {
+            return false;
+        }
+
+        Book book = new Book(cleanBookId, cleanIsbn, cleanTitle, cleanAuthor, totalCopies);
+        catalog.add(book);
+
+        // TODO M3.3: call syncIndexes(book, "ADD") after Mostafa finishes BST/Hash.
+        return true;
     }
 
     public boolean updateBook(String bookId, String title, String author) {
@@ -60,7 +82,7 @@ public class Library {
     }
 
     public void printCatalog() {
-        throw new UnsupportedOperationException("TODO M1.1: Library.printCatalog");
+        catalog.printAll();
     }
 
     // ===================== الطلاب =====================
