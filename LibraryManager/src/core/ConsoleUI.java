@@ -22,6 +22,7 @@ public class ConsoleUI {
         while (running) {
             printMenu();
             System.out.print("Select an option [0-13]: ");
+            if (!scanner.hasNextLine()) return;
             String line = scanner.nextLine().trim();
             int choice;
             try {
@@ -82,10 +83,44 @@ public class ConsoleUI {
         System.out.printf("  %2d.  %s%n", number, label);
     }
 
+    private void addBook() {
+        System.out.print("Book ID: ");
+        String bookId = scanner.nextLine().trim();
+        System.out.print("ISBN: ");
+        String isbn = scanner.nextLine().trim();
+        System.out.print("Title: ");
+        String title = scanner.nextLine().trim();
+        System.out.print("Author: ");
+        String author = scanner.nextLine().trim();
+        int copies;
+        while (true) {
+            System.out.print("Copies: ");
+            if (!scanner.hasNextLine()) return;
+            try {
+                copies = Integer.parseInt(scanner.nextLine().trim());
+                break;
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid number of copies. Try again.");
+            }
+        }
+        boolean added = library.addBook(bookId, isbn, title, author, copies);
+        if (added) {
+            System.out.println("Book added successfully.");
+        } else {
+            System.out.println("Failed: check empty fields, duplicate ID/ISBN, or invalid copies.");
+        }
+    }
+
+    private void showCatalog() {
+        library.printCatalog();
+    }
+
     private void handle(int choice) {
         try {
             switch (choice) {
-                case 1: case 2: case 3: case 4: case 5:
+                case 1: addBook(); break;
+                case 4: showCatalog(); break;
+                case 2: case 3: case 5:
                 case 6: case 7: case 8: case 9: case 10:
                 case 11: case 12: case 13:
                     System.out.println("TODO M2.4: option " + choice + " is not connected yet.");
