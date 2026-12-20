@@ -158,7 +158,28 @@ public class Library {
 
     /** تزامن الفهارس: ADD / UPDATE / REMOVE — يملكها M3. */
     public void syncIndexes(Book book, String operation) {
-        throw new UnsupportedOperationException("TODO M3.3: Library.syncIndexes");
+        if (book == null || operation == null) {
+            return;
+        }
+        switch (operation) {
+            case "ADD":
+                idIndex.insert(book);
+                isbnIndex.insert(book);
+                break;
+            case "UPDATE":
+                // ID و ISBN لا يتغيران؛ نعيد الإدراج ليشير الفهرس إلى نفس الكائن المعدّل
+                idIndex.remove(book.getBookId());
+                isbnIndex.remove(book.getIsbn());
+                idIndex.insert(book);
+                isbnIndex.insert(book);
+                break;
+            case "REMOVE":
+                idIndex.remove(book.getBookId());
+                isbnIndex.remove(book.getIsbn());
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown index operation: " + operation);
+        }
     }
 
     // ===================== مساعدات للـ Undo =====================
