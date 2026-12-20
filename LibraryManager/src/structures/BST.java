@@ -24,13 +24,11 @@ public class BST {
     private Node root;
     private int size;
 
-    /** يستعمل داخل remove لمعرفة هل حُذف شيء فعلًا. */
     private boolean removed;
 
-    /** يستعمل داخل toArray لمعرفة الخانة التالية في المصفوفة. */
     private int fillIndex;
 
-    // ===================== الإضافة =====================
+ 
 
     /**
      * يضيف الكتاب في مكانه الصحيح. الـ ID المكرر يُتجاهل
@@ -72,7 +70,7 @@ public class BST {
         }
     }
 
-    // ===================== البحث =====================
+
 
     /** يرجع الكتاب إن وُجد، أو null. التعقيد: O(h). */
     public Book search(String bookId) {
@@ -90,7 +88,7 @@ public class BST {
         return null;
     }
 
-    // ===================== الحذف =====================
+  
 
     /**
      * يحذف الكتاب صاحب الـ ID. يرجع true إن وُجد وحُذف.
@@ -162,9 +160,8 @@ public class BST {
         return node;
     }
 
-    // ===================== الطباعة والتحويل =====================
-
-    /** طباعة مرتبة حسب ID: يسار ← العقدة ← يمين. */
+ 
+    
     public void inorder() {
         if (root == null) {
             System.out.println("BST is empty.");
@@ -182,7 +179,7 @@ public class BST {
         inorderRec(node.right);
     }
 
-    /** مصفوفة مرتبة تصاعديًا حسب ID — جاهزة للـ Binary Search. */
+
     public Book[] toArray() {
         Book[] result = new Book[size];
         fillIndex = 0;
@@ -199,7 +196,7 @@ public class BST {
         fillRec(node.right, result);
     }
 
-    // ===================== مساعدات =====================
+    
 
     public int size() {
         return size;
@@ -209,7 +206,7 @@ public class BST {
         return size == 0;
     }
 
-    /** ارتفاع الشجرة (عدد المستويات) — مفيد لتوضيح أفضل/أسوأ حالة في التقرير. */
+
     public int height() {
         return heightRec(root);
     }
