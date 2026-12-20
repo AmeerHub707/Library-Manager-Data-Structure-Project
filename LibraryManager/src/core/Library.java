@@ -68,8 +68,7 @@ public class Library {
 
         Book book = new Book(cleanBookId, cleanIsbn, cleanTitle, cleanAuthor, totalCopies);
         catalog.add(book);
-
-        // TODO M3.3: call syncIndexes(book, "ADD") after Mostafa finishes BST/Hash.
+        syncIndexes(book, "ADD");
         return true;
     }
 
