@@ -5,8 +5,6 @@ import model.Student;
 /**
  * طابور FIFO — قائمة انتظار طالب لكل كتاب.
  * المالك: Mohanned (M1) — المهمة M1.2.
- *
- * TODO: أكمل enqueue/dequeue/peek/contains/isEmpty/size.
  */
 public class Queue {
     private static class Node {
@@ -23,19 +21,55 @@ public class Queue {
     private int size;
 
     public void enqueue(Student student) {
-        throw new UnsupportedOperationException("TODO M1.2: Queue.enqueue");
+        if (student == null) {
+            return;
+        }
+        if (contains(student.getStudentId())) {
+            return;
+        }
+        Node newNode = new Node(student);
+        if (rear == null) {
+            front = newNode;
+            rear = newNode;
+        } else {
+            rear.next = newNode;
+            rear = newNode;
+        }
+        size++;
     }
 
     public Student dequeue() {
-        throw new UnsupportedOperationException("TODO M1.2: Queue.dequeue");
+        if (front == null) {
+            return null;
+        }
+        Student result = front.data;
+        front = front.next;
+        if (front == null) {
+            rear = null;
+        }
+        size--;
+        return result;
     }
 
     public Student peek() {
-        throw new UnsupportedOperationException("TODO M1.2: Queue.peek");
+        if (front == null) {
+            return null;
+        }
+        return front.data;
     }
 
     public boolean contains(String studentId) {
-        throw new UnsupportedOperationException("TODO M1.2: Queue.contains");
+        if (studentId == null) {
+            return false;
+        }
+        Node current = front;
+        while (current != null) {
+            if (studentId.equals(current.data.getStudentId())) {
+                return true;
+            }
+            current = current.next;
+        }
+        return false;
     }
 
     public boolean isEmpty() {
