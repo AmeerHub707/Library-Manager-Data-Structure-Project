@@ -73,11 +73,48 @@ public class Library {
     }
 
     public boolean updateBook(String bookId, String title, String author) {
-        throw new UnsupportedOperationException("TODO L2/L4: Library.updateBook");
+        if (bookId == null || bookId.isBlank()
+                || title == null || title.isBlank()
+                || author == null || author.isBlank()) {
+            return false;
+        }
+
+        String cleanBookId = bookId.trim();
+        String cleanTitle = title.trim();
+        String cleanAuthor = author.trim();
+
+        Book book = catalog.findById(cleanBookId);
+        if (book == null) {
+            return false;
+        }
+
+        book.setTitle(cleanTitle);
+        book.setAuthor(cleanAuthor);
+        syncIndexes(book, "UPDATE");
+        return true;
     }
 
     public boolean removeBook(String bookId) {
-        throw new UnsupportedOperationException("TODO L2/L4: Library.removeBook");
+        if (bookId == null || bookId.isBlank()) {
+            return false;
+        }
+
+        String cleanBookId = bookId.trim();
+        Book book = catalog.findById(cleanBookId);
+        if (book == null) {
+            return false;
+        }
+
+        if (book.getAvailableCopies() < book.getTotalCopies()) {
+            return false;
+        }
+
+        if (!catalog.removeById(cleanBookId)) {
+            return false;
+        }
+
+        syncIndexes(book, "REMOVE");
+        return true;
     }
 
     public void printCatalog() {
