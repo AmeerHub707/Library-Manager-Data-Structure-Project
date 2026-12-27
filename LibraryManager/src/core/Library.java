@@ -11,6 +11,7 @@ import structures.BST;
 import structures.CircularLinkedList;
 import structures.DoublyLinkedList;
 import structures.HashTable;
+import structures.Queue;
 import structures.SinglyLinkedList;
 import structures.Stack;
 
@@ -44,6 +45,21 @@ public class Library {
 
     private StudentNode studentHead;
     private int studentCount;
+
+    /* Waiting queues per book - no Java Collections. */
+    private static class BookQueue {
+        String bookId;
+        Queue queue;
+        BookQueue next;
+
+        BookQueue(String bookId) {
+            this.bookId = bookId;
+            this.queue = new Queue();
+        }
+    }
+
+    private BookQueue queueHead;
+    private int transactionSequence;
 
     // ===================== الكتالوج =====================
 
@@ -109,6 +125,10 @@ public class Library {
             return false;
         }
 
+        if (hasWaitingStudents(cleanBookId)) {
+            return false;
+        }
+
         if (!catalog.removeById(cleanBookId)) {
             return false;
         }
@@ -150,6 +170,40 @@ public class Library {
 
     public int getStudentCount() {
         return studentCount;
+    }
+
+    private Queue findQueue(String bookId) {
+        if (bookId == null) {
+            return null;
+        }
+        BookQueue current = queueHead;
+        while (current != null) {
+            if (bookId.equals(current.bookId)) {
+                return current.queue;
+            }
+            current = current.next;
+        }
+        return null;
+    }
+
+    private Queue getOrCreateQueue(String bookId) {
+        Queue existing = findQueue(bookId);
+        if (existing != null) {
+            return existing;
+        }
+        BookQueue node = new BookQueue(bookId);
+        node.next = queueHead;
+        queueHead = node;
+        return node.queue;
+    }
+
+    private boolean hasWaitingStudents(String bookId) {
+        Queue queue = findQueue(bookId);
+        return queue != null && !queue.isEmpty();
+    }
+
+    private String nextTransactionId() {
+        return "TXN-" + (++transactionSequence);
     }
 
     // ===================== الموظفون =====================
