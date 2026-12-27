@@ -4,7 +4,7 @@ import java.util.Scanner;
 
 /**
  * Console UI - Ibrahim (M2)
- * Step One and Step Two
+ * Step One, Step Two and Step Three
  */
 public class ConsoleUI {
 
@@ -28,7 +28,9 @@ public class ConsoleUI {
             try {
                 choice = Integer.parseInt(line);
             } catch (NumberFormatException e) {
-                System.out.println("Invalid input. Please enter a number from 0 to 13.");
+                System.out.println(
+                    "Invalid input. Please enter a number from 0 to 13."
+                );
                 continue;
             }
 
@@ -103,6 +105,7 @@ public class ConsoleUI {
         int copies;
 
         while (true) {
+
             System.out.print("Copies: ");
 
             if (!scanner.hasNextLine()) return;
@@ -111,7 +114,9 @@ public class ConsoleUI {
                 copies = Integer.parseInt(scanner.nextLine().trim());
                 break;
             } catch (NumberFormatException e) {
-                System.out.println("Invalid number of copies. Try again.");
+                System.out.println(
+                    "Invalid number of copies. Try again."
+                );
             }
         }
 
@@ -143,7 +148,9 @@ public class ConsoleUI {
         if (!scanner.hasNextLine()) return;
         String author = scanner.nextLine().trim();
 
-        boolean updated = library.updateBook(bookId, title, author);
+        boolean updated = library.updateBook(
+            bookId, title, author
+        );
 
         if (updated) {
             System.out.println("Book updated successfully.");
@@ -177,6 +184,89 @@ public class ConsoleUI {
         library.printCatalog();
     }
 
+    // Option 5 - Register Student
+    private void registerStudent() {
+
+        System.out.print("Student ID: ");
+        if (!scanner.hasNextLine()) return;
+        String studentId = scanner.nextLine().trim();
+
+        System.out.print("Student name: ");
+        if (!scanner.hasNextLine()) return;
+        String name = scanner.nextLine().trim();
+
+        boolean added = library.registerStudent(
+            studentId, name
+        );
+
+        if (added) {
+            System.out.println("Student registered successfully.");
+        } else {
+            System.out.println(
+                "Failed: student ID/name is empty or already exists."
+            );
+        }
+    }
+
+    // Option 6 - Borrow Book
+    private void borrowBook() {
+
+        System.out.print("Student ID: ");
+        if (!scanner.hasNextLine()) return;
+        String studentId = scanner.nextLine().trim();
+
+        System.out.print("Book ID: ");
+        if (!scanner.hasNextLine()) return;
+        String bookId = scanner.nextLine().trim();
+
+        boolean result = library.borrow(studentId, bookId);
+
+        if (!result) {
+
+            System.out.println(
+                "Failed: student/book not found, already borrowed, or already waiting."
+            );
+
+        } else if (library.findActiveBorrowing(studentId, bookId) != null) {
+
+            System.out.println("Book borrowed successfully.");
+
+        } else if (library.queueContains(bookId, studentId)) {
+
+            System.out.println(
+                "No copies available. Added to waiting queue."
+            );
+
+        } else {
+
+            System.out.println("Book borrowed successfully.");
+        }
+    }
+
+    // Option 7 - Return Book
+    private void returnBook() {
+
+        System.out.print("Student ID: ");
+        if (!scanner.hasNextLine()) return;
+        String studentId = scanner.nextLine().trim();
+
+        System.out.print("Book ID: ");
+        if (!scanner.hasNextLine()) return;
+        String bookId = scanner.nextLine().trim();
+
+        boolean returned = library.returnBook(
+            studentId, bookId
+        );
+
+        if (returned) {
+            System.out.println("Book returned successfully.");
+        } else {
+            System.out.println(
+                "Failed: no active borrowing found for this student and book."
+            );
+        }
+    }
+
     // Handle Menu Options
     private void handle(int choice) {
 
@@ -200,7 +290,19 @@ public class ConsoleUI {
                     break;
 
                 case 5:
-                case 6: case 7: case 8: case 9: case 10:
+                    registerStudent();
+                    break;
+
+                case 6:
+                    borrowBook();
+                    break;
+
+                case 7:
+                    returnBook();
+                    break;
+
+                case 8:
+                case 9: case 10:
                 case 11: case 12: case 13:
                     System.out.println(
                         "TODO M2.4: option " + choice
@@ -213,10 +315,14 @@ public class ConsoleUI {
             }
 
         } catch (UnsupportedOperationException e) {
-            System.out.println("Not ready yet: " + e.getMessage());
+            System.out.println(
+                "Not ready yet: " + e.getMessage()
+            );
 
         } catch (RuntimeException e) {
-            System.out.println("Error: " + e.getMessage());
+            System.out.println(
+                "Error: " + e.getMessage()
+            );
         }
     }
 }
