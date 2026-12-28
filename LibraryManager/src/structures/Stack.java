@@ -22,15 +22,30 @@ public class Stack {
     private int size;
 
     public void push(OperationMemento memento) {
-        throw new UnsupportedOperationException("TODO M1.3: Stack.push");
+        if (memento == null) {
+            return;
+        }
+        Node node = new Node(memento);
+        node.next = top;
+        top = node;
+        size++;
     }
 
     public OperationMemento pop() {
-        throw new UnsupportedOperationException("TODO M1.3: Stack.pop");
+        if (top == null) {
+            return null;
+        }
+        OperationMemento result = top.data;
+        top = top.next;
+        size--;
+        return result;
     }
 
     public OperationMemento peek() {
-        throw new UnsupportedOperationException("TODO M1.3: Stack.peek");
+        if (top == null) {
+            return null;
+        }
+        return top.data;
     }
 
     public boolean isEmpty() {

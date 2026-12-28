@@ -1,5 +1,7 @@
 package core;
 
+import java.time.LocalDate;
+
 import algorithms.PerformanceTracker;
 import model.Book;
 import model.Borrowing;
@@ -11,6 +13,7 @@ import structures.BST;
 import structures.CircularLinkedList;
 import structures.DoublyLinkedList;
 import structures.HashTable;
+import structures.Queue;
 import structures.SinglyLinkedList;
 import structures.Stack;
 
@@ -161,15 +164,109 @@ public class Library {
     // ===================== الإعارة والإرجاع =====================
 
     public boolean borrow(String studentId, String bookId) {
-        throw new UnsupportedOperationException("TODO M1.4: Library.borrow");
+        if (studentId == null || studentId.isBlank()
+                || bookId == null || bookId.isBlank()) {
+            return false;
+        }
+
+        String cleanStudentId = studentId.trim();
+        String cleanBookId = bookId.trim();
+
+        Student student = findStudent(cleanStudentId);
+        Book book = catalog.findById(cleanBookId);
+        if (student == null || book == null) {
+            return false;
+        }
+
+        if (findActiveBorrowing(cleanStudentId, cleanBookId) != null) {
+            return false;
+        }
+
+        if (book.getAvailableCopies() > 0) {
+            int availableBefore = book.getAvailableCopies();
+            book.setAvailableCopies(availableBefore - 1);
+
+            Borrowing borrowing = new Borrowing(
+                    nextTransactionId(),
+                    cleanStudentId,
+                    cleanBookId,
+                    LocalDate.now().toString()
+            );
+            history.add(borrowing);
+
+            OperationMemento memento = new OperationMemento(
+                    OperationMemento.BORROW, borrowing, book, availableBefore
+            );
+            recordEffect(memento);
+            return true;
+        }
+
+        Queue queue = getOrCreateQueue(cleanBookId);
+        if (queue.contains(cleanStudentId)) {
+            return false;
+        }
+        queue.enqueue(student);
+        return true;
     }
 
     public boolean returnBook(String studentId, String bookId) {
-        throw new UnsupportedOperationException("TODO M1.5: Library.returnBook");
+        if (studentId == null || studentId.isBlank()
+                || bookId == null || bookId.isBlank()) {
+            return false;
+        }
+
+        String cleanStudentId = studentId.trim();
+        String cleanBookId = bookId.trim();
+
+        Student student = findStudent(cleanStudentId);
+        Book book = catalog.findById(cleanBookId);
+        if (student == null || book == null) {
+            return false;
+        }
+
+        Borrowing active = findActiveBorrowing(cleanStudentId, cleanBookId);
+        if (active == null) {
+            return false;
+        }
+
+        int availableBefore = book.getAvailableCopies();
+        active.markReturned();
+        book.setAvailableCopies(availableBefore + 1);
+
+        Queue queue = findQueue(cleanBookId);
+        Student nextStudent = null;
+        if (queue != null && !queue.isEmpty()) {
+            nextStudent = queue.dequeue();
+        }
+
+        OperationMemento memento = new OperationMemento(
+                OperationMemento.RETURN_WITH_HANDOFF, active, book, availableBefore
+        );
+
+        if (nextStudent != null) {
+            book.setAvailableCopies(book.getAvailableCopies() - 1);
+
+            Borrowing nextBorrowing = new Borrowing(
+                    nextTransactionId(),
+                    nextStudent.getStudentId(),
+                    cleanBookId,
+                    LocalDate.now().toString()
+            );
+            history.add(nextBorrowing);
+            memento.setHandoff(nextBorrowing, nextStudent, true);
+        } else {
+            memento.setHandoff(null, null, false);
+        }
+
+        recordEffect(memento);
+        return true;
     }
 
     void recordEffect(OperationMemento memento) {
-        throw new UnsupportedOperationException("TODO M1.6: Library.recordEffect");
+        if (memento == null) {
+            return;
+        }
+        undoStack.push(memento);
     }
 
     // ===================== Undo =====================
@@ -243,7 +340,25 @@ public class Library {
     // ===================== مساعدات للـ Undo =====================
 
     public Borrowing findActiveBorrowing(String studentId, String bookId) {
-        throw new UnsupportedOperationException("TODO M1.5: Library.findActiveBorrowing");
+        if (studentId == null || bookId == null) {
+            return null;
+        }
+        String cleanStudentId = studentId.trim();
+        String cleanBookId = bookId.trim();
+
+        Object[] entries = history.toArray();
+        for (int i = 0; i < entries.length; i++) {
+            if (!(entries[i] instanceof Borrowing)) {
+                continue;
+            }
+            Borrowing borrowing = (Borrowing) entries[i];
+            if (borrowing.isActive()
+                    && cleanStudentId.equals(borrowing.getStudentId())
+                    && cleanBookId.equals(borrowing.getBookId())) {
+                return borrowing;
+            }
+        }
+        return null;
     }
 
     public void restoreBorrowing(Borrowing borrowing, boolean active) {
@@ -251,7 +366,11 @@ public class Library {
     }
 
     public boolean queueContains(String bookId, String studentId) {
-        throw new UnsupportedOperationException("TODO M1.2: Library.queueContains");
+        if (bookId == null || studentId == null) {
+            return false;
+        }
+        Queue queue = findQueue(bookId.trim());
+        return queue != null && queue.contains(studentId.trim());
     }
 
     public void restoreToQueueFront(String bookId, Student student) {
